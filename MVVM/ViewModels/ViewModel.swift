@@ -6,7 +6,29 @@
 //
 
 import SwiftUI
+import Combine
 
-class FruitesViewModel: ObservableObject {
+class FruitsViewModel: ObservableObject {
+    
     @Published var fruits: [Fruits] = []
+    
+//    func loadFruits() {
+//        NetworkManager.shared.fetchFruits { [weak self] fetchedFruits in
+//            if let fetchedFruits = fetchedFruits {
+//                self?.fruits = fetchedFruits
+//            }
+//        }
+//    }
+    
+    func loadFruits() async {
+        do {
+            let fetchedFruits = try await NetworkManager.shared.fetchFruits()
+            await MainActor.run {
+                fruits = fetchedFruits
+            }
+        } catch {
+            print("Error")
+        }
+    }
+    
 }
